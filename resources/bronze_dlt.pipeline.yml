@@ -1,0 +1,29 @@
+variables:
+  catalog_name:
+    default: vstone_dev
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog_name: vstone_dev
+  
+  prod:
+    mode: production
+    variables:
+      catalog_name: vstone_prod
+
+resources:
+  pipelines:
+    bronze_dlt:
+      name: bronze DLT
+      libraries:
+        - glob:
+            include: ../src/bronze_dlt/transformations/**
+      serverless: true
+      configuration:
+        pipeline.catalog: ${var.catalog_name}
+      catalog: ${var.catalog_name}
+      schema: bronze
+      root_path: ../src/bronze_dlt

@@ -1,0 +1,29 @@
+variables:
+  catalog_name:
+    default: vstone_dev
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog_name: vstone_dev
+  
+  prod:
+    mode: production
+    variables:
+      catalog_name: vstone_prod
+
+resources:
+  pipelines:
+    silver_transformations_menu_items:
+      name: silver_transformations_menu_items
+      libraries:
+        - glob:
+            include: ../src/silver_transformations/transformations/**
+      serverless: true
+      configuration:
+        pipeline.catalog: ${var.catalog_name}
+      catalog: vstone_dev
+      schema: silver
+      root_path: ../src/silver_transformations

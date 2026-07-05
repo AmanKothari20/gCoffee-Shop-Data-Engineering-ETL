@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    gcoffee_master_workflow:
+      name: "[${bundle.target}] G-Coffee Master Workflow"
+      tasks:
+        - task_key: run_raw_notebook_task
+          notebook_task:
+            notebook_path: ../notebooks/00_raw_download_from_kaggle.py
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+        
+        - task_key: run_bronze_orchestration
+          depends_on: 
+            - task_key: run_raw_notebook_task
+          run_job_task:
+            job_id: ${resources.jobs.bronze_data_ingestion.id}
+
+        - task_key: run_silver_transformations
+          depends_on:
+            - task_key: run_bronze_orchestration
+          run_job_task:
+            job_id: ${resources.jobs.silver_transformations.id}
+
+        - task_key: run_gold_transformations
+          depends_on:
+            - task_key: run_silver_transformations
+          run_job_task:
+            job_id: ${resources.jobs.gold_transformations.id}

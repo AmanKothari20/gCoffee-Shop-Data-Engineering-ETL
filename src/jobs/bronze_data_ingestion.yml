@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    bronze_data_ingestion:
+      name: "[${bundle.target}] Bronze Data Ingestion"
+      tasks:
+        - task_key: run_bronze_notebook_task
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze_ingestion.ipynb
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+
+        - task_key: run_dlt_pipeline_task
+          depends_on:
+            - task_key: run_bronze_notebook_task
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.bronze_dlt.id}
+
+        - task_key: run_data_tests
+          depends_on:
+            - task_key: run_bronze_notebook_task
+            - task_key: run_dlt_pipeline_task
+          notebook_task:
+            notebook_path: ../../tests/bronze_data_testing.ipynb
+            base_parameters: 
+              catalog_name: ${var.catalog_name}

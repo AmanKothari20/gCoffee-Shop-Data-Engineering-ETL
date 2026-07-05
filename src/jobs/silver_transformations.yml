@@ -1,0 +1,23 @@
+resources:
+  jobs:
+    silver_transformations:
+      name: "[${bundle.target}] Silver Transformations"
+      tasks:
+        - task_key: run_silver_notebook
+          notebook_task:
+            notebook_path: ../notebooks/02_silver_transformations.ipynb
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+
+        - task_key: run_menu_items_dlt
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.silver_transformations_menu_items.id}
+
+        - task_key: run_silver_tests
+          depends_on:
+            - task_key: run_silver_notebook
+            - task_key: run_menu_items_dlt
+          notebook_task:
+            notebook_path: ../../tests/silver_reconcilation_testing.ipynb
+            base_parameters: 
+              catalog_name: ${var.catalog_name}

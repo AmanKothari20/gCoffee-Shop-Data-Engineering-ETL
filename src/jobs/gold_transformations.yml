@@ -1,0 +1,24 @@
+resources:
+  jobs:
+    gold_transformations:
+      name: "[${bundle.target}] Gold Transformations"
+      tasks:
+        - task_key: run_gold_dlt
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.gold_facts_dimensions.id}
+
+        - task_key: run_gold_tests
+          depends_on:
+            - task_key: run_gold_dlt
+          notebook_task:
+            notebook_path: ../../tests/gold_data_testing.ipynb
+            base_parameters: 
+              catalog_name: ${var.catalog_name}
+        
+        - task_key: run_rls_cls
+          depends_on:
+            - task_key: run_gold_tests
+          notebook_task:
+            notebook_path: ../notebooks/04_RLS_CLS_Masking.ipynb
+            base_parameters: 
+              catalog_name: ${var.catalog_name}

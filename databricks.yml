@@ -1,0 +1,32 @@
+bundle:
+  name: "vstone_databricks"
+
+include:
+  - src/jobs/*.yml
+  - resources/*.yml
+
+variables:
+  catalog_name:
+    default: vstone_dev
+
+targets:
+  # The 'dev' target, for development purposes. This target is the default.
+  dev:
+    mode: development
+    variables:
+      catalog_name: vstone_dev
+    default: true
+    workspace:
+      host: https://dbc-a832c18f-cd9c.cloud.databricks.com
+      root_path: /Users/aman.d.kothari@v4c.ai/bundle/${bundle.name}/${bundle.target}
+
+  # The 'prod' target, used for production deployment.
+  prod:
+    mode: production
+    variables:
+      catalog_name: vstone_prod
+    workspace:
+      host: https://dbc-a832c18f-cd9c.cloud.databricks.com
+      root_path: /Users/aman.d.kothari@v4c.ai/bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: aman.d.kothari@v4c.ai

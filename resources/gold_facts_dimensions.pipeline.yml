@@ -1,0 +1,29 @@
+variables:
+  catalog_name:
+    default: vstone_dev
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog_name: vstone_dev
+  
+  prod:
+    mode: production
+    variables:
+      catalog_name: vstone_prod
+
+resources:
+  pipelines:
+    gold_facts_dimensions:
+      name: gold_facts_dimensions
+      libraries:
+        - glob:
+            include: ../src/gold_facts_dimensions/transformations/**
+      serverless: true
+      configuration:
+        pipeline.catalog: ${var.catalog_name}
+      catalog: vstone_dev
+      schema: gold
+      root_path: ../src/gold_facts_dimensions
